@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WaveDeck — Efinix ILA / VIO + AXI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+<!-- ===== Toolbar ===== -->
+<div class="toolbar">
+  <button id="btnConnectAuto" class="primary" onclick="api_connectAuto()">⚡ Auto-connect</button>
+  <button id="btnDisconnect" onclick="api_disconnect()" disabled>Disconnect</button>
+  <button onclick="toggleAdvancedConnect()" data-always title="Advanced JTAG options">…</button>
+  <span id="advConnect" style="display:none; gap:6px; align-items:center">
+    <button onclick="api_listDevices()">⟳ Devices</button>
+    <select id="dev" style="min-width:18em"></select>
+    <span style="color:var(--fg-dim)">port</span>
+    <select id="port"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+    <select id="tap"><option value="efx_ti" selected>efx_ti (Titanium)</option><option value="efx">efx (Trion)</option></select>
+    <select id="user"><option>USER1</option><option>USER2</option><option>USER3</option><option>USER4</option></select>
+    <button id="btnConnect" onclick="api_connect()">Manual connect</button>
+  </span>
+
+  <span data-needs="vio" style="display:contents">
+    <div class="sep"></div>
+    <span style="color:var(--fg-dim)">VIO:</span>
+    <button onclick="vioRead()">Refresh</button>
+    <button onclick="vioWriteAll()">Apply outputs</button>
+    <label style="color:var(--fg-dim)"><input type="checkbox" id="autoPoll"> auto-poll</label>
+  </span>
+
+  <span data-needs="la" style="display:contents">
+    <div class="sep"></div>
+    <span style="color:var(--fg-dim)">LA:</span>
+    <button onclick="laRunAndRead(false)">▶ Run</button>
+    <button onclick="laRunAndRead(true)">▶▶ Run-imm</button>
+    <button onclick="laStop()">■ Stop</button>
+    <label style="color:var(--fg-dim)"><input type="checkbox" id="continuous"> continuous</label>
+    <button onclick="laVcd()">VCD</button>
+    <button onclick="toggleLaSetup()" data-always>⚙ Setup</button>
+    <button onclick="toggleDecoderDrawer()" data-always title="Bus decoders (AXI-Lite/Full/Stream)">🔍 Decoders</button>
+  </span>
+
+  <div class="sep"></div>
+  <span style="color:var(--fg-dim)">View:</span>
+  <select id="viewMode" onchange="setViewMode(this.value)" data-always>
+    <option value="both">VIO + LA</option>
+    <option value="vio">VIO only</option>
+    <option value="la">LA only</option>
+  </select>
+
+  <div class="grow"></div>
+  <span class="pill" id="connBadge"><span class="dot"></span><span id="connText">disconnected</span></span>
+</div>
+
+<div id="toast" class="toast" style="display:none"></div>
+
+<!-- ===== Aux strip: profile selector ===== -->
+<!-- (la-setup drawer is appended *after* the aux row so view-mode toggles
+     don't shuffle the profile bar.) -->
+<div class="aux">
+  <span style="color:var(--fg-dim)">Profile:</span>
+  <select id="profileSel" style="min-width:20em" onchange="profileSelect()"></select>
+  <button onclick="loadProfileList()" title="Refresh profile-dir scan">⟳</button>
+  <button onclick="profileBrowse(event)" title="Browse… open a profile from any folder">📂 Browse…</button>
+  <span class="badge" id="profilePath">…</span>
+
+  <div class="sep"></div>
+  <span style="color:var(--fg-dim)">Source:</span>
+  <span class="pill" id="srcBadge"><span class="dot"></span><span id="srcText">live JTAG</span></span>
+  <button onclick="exitOffline()" id="btnExitOffline" style="display:none">Back to JTAG</button>
+
+  <div class="grow"></div>
+  <span style="color:var(--fg-dim)">Drop a .vcd onto the wave panel to view it offline.</span>
+</div>
+
+<!-- ===== Decoder drawer ===== -->
+<div class="la-setup" id="decoderDrawer" style="display:none">
+  <div class="setup-section">
+    <h4>Bus decoders <span style="color:var(--fg-dim);font-weight:normal">— AXI-Lite / AXI-Full / AXI-Stream</span></h4>
+    <div class="row" style="margin-bottom:6px">
+      <button onclick="autoDetectAndAdd()">🔍 Auto-detect from probe names</button>
+      <button onclick="saveDecoders()">💾 Save to profile</button>
+    </div>
+    <div id="decoderList"></div>
+  </div>
+</div>
+
+<!-- ===== LA setup drawer (Trigger / Capture / Window) ===== -->
+<!-- Settings here are picked up automatically when [▶ Run] / [⏵⤓ Run+Read]
+     fires; no manual Apply needed. -->
+<div class="la-setup" id="laSetup" style="display:none">
+  <div class="setup-section">
+    <h4>Trigger <span id="trigStatus" style="color:var(--fg-dim);font-weight:normal">— pending</span></h4>
+    <div class="row">
+      <span style="color:var(--fg-dim)">Global op:</span>
+      <select id="trigGlobalOp">
+        <option>AND</option><option>OR</option><option>NAND</option><option>NOR</option>
+      </select>
+    </div>
+    <table><thead><tr>
+      <th>En</th><th>Probe</th><th>W</th><th>Op</th><th>Radix</th><th>Value (X for don't-care)</th>
+    </tr></thead><tbody id="trigTbody"></tbody></table>
+  </div>
+
+  <div class="setup-section" id="capSection">
+    <h4>Capture condition
+      <span id="capStatus" style="color:var(--fg-dim);font-weight:normal">— pending</span>
+    </h4>
+    <div id="capUnsupported" class="row" style="display:none;color:var(--warn);font-size:11px">
+      ⚠ This bitstream was generated with <code>capture_control=false</code>.<br>
+      The per-probe capture filter is <b>not present in hardware</b>; rows below
+      are ignored. Edit <code>debug_profile.json</code>, regenerate
+      <code>debug_top.v</code>, recompile and reflash to enable.
+    </div>
+    <div class="row" id="capControls">
+      <span style="color:var(--fg-dim)">Mode:</span>
+      <select id="capMode"><option>ALWAYS</option><option>BASIC</option></select>
+      <span style="color:var(--fg-dim)">Global:</span>
+      <select id="capGlobalOp">
+        <option>AND</option><option>OR</option><option>NAND</option><option>NOR</option>
+      </select>
+    </div>
+    <table id="capTable"><thead><tr>
+      <th>En</th><th>Probe</th><th>W</th><th>Op</th><th>Radix</th><th>Value</th>
+    </tr></thead><tbody id="capTbody"></tbody></table>
+  </div>
+
+  <div class="setup-section">
+    <h4>Window / position <span id="winStatus" style="color:var(--fg-dim);font-weight:normal">— pending</span></h4>
+    <div class="row">
+      <span style="color:var(--fg-dim)">Trig pos:</span>
+      <input type="text" id="trigPos" value="0" style="width:7em" onchange="onWindowInput()">
+      <span class="badge" id="trigPosMax" style="color:var(--fg-dim)">max —</span>
+    </div>
+    <div class="row">
+      <span style="color:var(--fg-dim)">Window depth:</span>
+      <input type="text" id="winDepth" value="" style="width:7em" onchange="onWindowInput('winDepth')">
+      <span class="badge" id="winDepthMax" style="color:var(--fg-dim)">max —</span>
+    </div>
+    <div class="row">
+      <span style="color:var(--fg-dim)">Num windows:</span>
+      <input type="text" id="numWin" value="1" style="width:7em" onchange="onWindowInput('numWin')">
+      <span class="badge" id="numWinMax" style="color:var(--fg-dim)">max —</span>
+    </div>
+    <div class="row">
+      <span style="color:var(--fg-dim)">Skip count (fire on Nth trigger):</span>
+      <input type="text" id="skipCount" value="1" style="width:7em">
+      <span style="color:var(--fg-dim);font-size:10.5px">1 = first trigger; 0 = invalid (RTL counts skip_count-1)</span>
+    </div>
+    <div class="row" style="color:var(--fg-dim); font-size:10.5px">
+      window_depth × num_windows ≤ core data_depth.
+      Settings auto-apply on the next Run.
+    </div>
+  </div>
+</div>
+
+<!-- ===== Main split ===== -->
+<div class="main">
+  <div class="signals" id="signals"></div>
+  <div class="waves" id="waves">
+    <canvas id="wave-canvas"></canvas>
+    <div class="wave-empty" id="waveEmpty">
+      <div>No capture loaded.</div>
+      <div style="font-size:11px">Press <b>▶ Run</b> + <b>⤓ Read</b>, toggle <b>continuous</b>, or drop a <b>.vcd</b> here.</div>
+    </div>
+    <div class="drop-overlay" id="dropOverlay">⤓  Drop VCD to load offline</div>
+    <div class="tooltip" id="tooltip" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ===== Bottom panel: AXI / I2C-APB ===== -->
+<div class="bottom-panel" id="bottomPanel"></div>
+
+<!-- ===== Status ===== -->
+<div class="status">
+  <span class="item" id="stProfile">profile: …</span>
+  <span class="item" id="stCores">cores: …</span>
+  <span class="item" id="stLa">la: idle</span>
+  <span class="grow"></span>
+  <span class="item">cursor: <code id="stCursor">—</code></span>
+  <span class="item">samples: <code id="stSamples">0</code></span>
+  <span class="item">zoom: <code id="stZoom">8×</code></span>
+</div>
+</div><!-- /app -->
+
+
+<script src="app.js"></script>
+</body></html>

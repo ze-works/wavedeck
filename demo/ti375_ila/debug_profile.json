@@ -1,0 +1,37 @@
+{
+    "debug_cores": [
+        {
+            "name": "vio0",
+            "type": "vio",
+            "uuid": "11111111111111111111111111111111",
+            "probes": [
+                { "name": "counter",  "width": 32, "init": null },
+                { "name": "tick",     "width": 1,  "init": null },
+                { "name": "vio_run",  "width": 1,  "init": "0x1" },
+                { "name": "vio_rst",  "width": 1,  "init": "0x0" }
+            ]
+        },
+        {
+            "name": "la0",
+            "type": "la",
+            "uuid": "22222222222222222222222222222222",
+            "data_depth": 1024,
+            "trigin_en": false,
+            "trigout_en": false,
+            "capture_control": true,
+            "input_pipeline": 0,
+            "auto_inserted": false,
+            "probes": [
+                { "name": "counter", "width": 32, "probe_type": 1 },
+                { "name": "tick",    "width": 1,  "probe_type": 1 }
+            ]
+        }
+    ],
+    "session": {
+        "debug_widget": [],
+        "wizard": {
+            "top_module": "counter_top",
+            "jtag_user": "USER1"
+        }
+    }
+}

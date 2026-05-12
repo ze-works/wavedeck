@@ -1,0 +1,273 @@
+  :root {
+    --bg:#1e1e1e; --panel:#252526; --panel-2:#2d2d30; --border:#3c3c3c;
+    --fg:#cccccc; --fg-dim:#858585;
+    --accent:#007acc; --accent-hi:#1f8fff;
+    --ok:#6a9955; --warn:#d7ba7d; --err:#f44747;
+    --cursor:#ffcc66; --alt-cursor:#ff66ff;
+    --row-h:22px; --left-w:320px; --val-w:120px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font:12px/1.4 'Segoe UI', system-ui, sans-serif;
+    background:var(--bg); color:var(--fg); user-select:none;
+  }
+  /* Use flex-column rather than grid here so the LA setup drawer can
+     appear in any view mode (not just when one panel is hidden) — grid
+     was racing with the .main 1fr row and squeezing the drawer to 0
+     height in some views. */
+  .app{display:flex; flex-direction:column; height:100vh}
+  .app > .toolbar, .app > .aux, .app > .la-setup,
+  .app > .bottom-panel, .app > .status { flex:0 0 auto; }
+  .app > .main { flex:1 1 auto; min-height:0; }
+
+  /* === Toolbar (row 1) === */
+  .toolbar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+    padding:6px 10px; background:var(--panel-2);
+    border-bottom:1px solid var(--border); font-size:11px;
+  }
+  .toolbar > *{flex-shrink:0}
+  .toolbar .sep{width:1px; height:22px; background:var(--border); margin:0 6px}
+  .toolbar .grow{flex-grow:1}
+  button, select, input[type=text], input[type=number]{
+    font:inherit; color:var(--fg); background:var(--panel);
+    border:1px solid var(--border); padding:3px 8px; border-radius:2px; cursor:pointer;
+  }
+  button:hover{background:var(--panel-2); border-color:var(--accent)}
+  button:active{background:var(--accent)}
+  button.primary{background:var(--accent); border-color:var(--accent); color:white}
+  button.primary:hover{background:var(--accent-hi)}
+  button:disabled{opacity:.5; cursor:not-allowed}
+  input[type=text], input[type=number]{font-family:'Consolas', monospace}
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:2px 10px; border-radius:10px;
+    background:var(--panel); border:1px solid var(--border);
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.5px;
+  }
+  .pill.ok{background:rgba(106,153,85,.2); border-color:var(--ok); color:var(--ok)}
+  .pill.err{background:rgba(244,71,71,.15); border-color:var(--err); color:var(--err)}
+  .pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor}
+
+  /* === Aux strip (profile + continuous + drop hint) === */
+  .aux{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    padding:5px 10px; background:#1f1f20;
+    border-bottom:1px solid var(--border); font-size:11px;
+  }
+  .aux > .sep{width:1px; height:22px; background:var(--border); margin:0 4px}
+  .aux .grow{flex-grow:1}
+  .aux .badge{padding:1px 6px; border-radius:8px; background:#3a3a3c; font-family:Consolas, monospace; font-size:10.5px}
+
+  /* === Main split === */
+  .main{
+    display:grid; grid-template-columns:var(--left-w) 1fr;
+    overflow:hidden; border-bottom:1px solid var(--border);
+  }
+  .signals{
+    background:var(--panel); border-right:1px solid var(--border);
+    overflow-y:auto; overflow-x:hidden;
+    display:flex; flex-direction:column;
+  }
+  /* Spacer that mirrors the canvas ruler (RULER_H) so each signal row in
+     this panel lines up with its waveform on the right. */
+  .signals-ruler-spacer{
+    flex:0 0 auto; height:22px;
+    background:var(--panel-2); border-bottom:1px solid var(--border);
+  }
+  .group-hdr{
+    background:var(--panel-2); padding:4px 10px;
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.5px;
+    color:var(--fg-dim); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:8px;
+  }
+  .group-hdr .badge{
+    background:var(--bg); padding:1px 6px; border-radius:8px;
+    font-size:9.5px;
+  }
+  .signal-row{
+    height:var(--row-h);
+    display:grid; grid-template-columns:1fr var(--val-w);
+    align-items:center; padding:0 8px 0 10px;
+    border-bottom:1px solid #2a2a2a; cursor:default;
+  }
+  .signal-row:hover{background:#2a2d2e}
+  /* Dividers between signal sub-groups (e.g., decoders vs raw signals,
+     or auto-grouped by name prefix).  Tall variant after decoder rows,
+     subtle variant on prefix change. */
+  .signal-divider{
+    flex:0 0 auto; height:4px;
+    background:linear-gradient(to bottom, transparent, var(--border), transparent);
+    margin:0; padding:0; pointer-events:none;
+  }
+  .signal-divider.major{ flex:0 0 6px; height:6px; background:var(--accent); opacity:0.35 }
+  /* Per-signal eye-icon button: faint by default, full opacity on row hover */
+  .signal-row .vis-toggle{
+    background:transparent; border:none; padding:0 4px; cursor:pointer;
+    font-size:11px; opacity:0.25; color:var(--fg);
+  }
+  .signal-row:hover .vis-toggle{ opacity:0.85 }
+  .signal-row .vis-toggle:hover{ color:var(--accent); opacity:1 }
+  .signal-value{ display:flex; align-items:center; justify-content:flex-end; gap:4px }
+  /* "+N hidden" button on the LA group header */
+  .group-hdr .show-all{
+    background:var(--panel); border:1px solid var(--accent); color:var(--accent);
+    padding:1px 6px; border-radius:2px; font-size:10px; cursor:pointer;
+    margin-left:auto;
+  }
+  /* Bus-row (decoder name) is clickable; indent its members below by 16px */
+  .signal-row.bus-row{ background:#1a2a35 }
+  .signal-row.bus-row .bus-toggle{ cursor:pointer; user-select:none }
+  .signal-row.bus-row .bus-glyph{ display:inline-block; width:12px; color:var(--fg-dim); font-size:9px }
+  .signal-row.bus-row:hover{ background:#22384a }
+  .signal-row.indented{ padding-left:30px }
+  .signal-row.indented .signal-name{ font-size:11px; opacity:0.92 }
+  .signal-row[draggable=true]{ cursor:grab }
+  .signal-row.drag-over-top   { border-top:2px solid var(--accent) !important }
+  .signal-row.drag-over-bot   { border-bottom:2px solid var(--accent) !important }
+  .signal-divider.user{ flex:0 0 3px; height:3px; background:var(--accent); opacity:0.7; pointer-events:auto }
+  /* Context menu */
+  .context-menu{
+    position:fixed; z-index:2000; background:#252526; color:var(--fg);
+    border:1px solid var(--border); border-radius:3px;
+    min-width:160px; font-size:11px;
+    box-shadow:0 4px 16px rgba(0,0,0,.5);
+    padding:3px 0;
+  }
+  .context-menu .ctx-item{
+    padding:5px 12px; cursor:pointer; white-space:nowrap;
+  }
+  .context-menu .ctx-item:hover{ background:var(--accent); color:#fff }
+  .context-menu .ctx-sep{
+    height:1px; background:var(--border); margin:3px 0;
+  }
+  .context-menu .ctx-label{
+    padding:3px 12px; color:var(--fg-dim); font-size:10px;
+    text-transform:uppercase; pointer-events:none;
+  }
+  .signal-name{
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-family:'Consolas', monospace;
+    display:flex; align-items:center; gap:6px;
+  }
+  .signal-name .dir{
+    font-size:9px; padding:0 4px; border-radius:2px;
+    border:1px solid var(--border); color:var(--fg-dim);
+  }
+  .signal-name .dir.out{color:var(--accent-hi); border-color:var(--accent-hi)}
+  .signal-name .dir.in{color:var(--ok); border-color:var(--ok)}
+  .signal-name .w{color:var(--fg-dim); font-size:10.5px}
+  .signal-value{
+    font-family:'Consolas', monospace; font-size:11px;
+    color:var(--warn); text-align:right;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .signal-value input{
+    width:100%; text-align:right; background:transparent;
+    border:1px solid transparent; padding:1px 3px;
+    color:var(--warn); font-family:inherit; font-size:inherit;
+  }
+  .signal-value input:focus, .signal-value input:hover{
+    background:var(--bg); border-color:var(--accent); outline:none;
+  }
+
+  /* === Wave panel === */
+  .waves{position:relative; background:var(--bg); overflow:hidden}
+  #wave-canvas{display:block; width:100%; height:100%; cursor:crosshair}
+  .wave-empty{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--fg-dim); font-size:13px; pointer-events:none;
+    flex-direction:column; gap:6px;
+  }
+  .drop-overlay{
+    position:absolute; inset:0; display:none;
+    align-items:center; justify-content:center;
+    background:rgba(0,122,204,.18); border:3px dashed var(--accent-hi);
+    color:#fff; font-size:18px; z-index:50; pointer-events:none;
+  }
+  .drop-overlay.show{display:flex}
+
+  /* === Bottom panel: AXI / I2C === */
+  .bottom-panel{
+    border-top:1px solid var(--border); background:var(--panel);
+    max-height:240px; overflow-y:auto;
+  }
+  .bottom-panel.hidden{display:none}
+  .bp-section{padding:8px 12px; border-bottom:1px solid var(--border)}
+  .bp-section h3{margin:0 0 6px 0; font-size:12px; color:var(--accent-hi);
+                 text-transform:uppercase; letter-spacing:.5px}
+  .bp-row{display:flex; gap:6px; align-items:center; margin:4px 0}
+  .bp-row label{color:var(--fg-dim); font-size:11px}
+  .bp-row input{width:7em}
+  .bp-result{
+    font-family:'Consolas', monospace; font-size:11px; color:var(--warn);
+    background:var(--bg); padding:2px 8px; border-radius:2px; margin-left:auto;
+  }
+
+  /* === Status bar === */
+  .status{
+    display:flex; align-items:center; gap:16px;
+    padding:4px 10px; background:var(--accent); color:white; font-size:11px;
+  }
+  .status .item{display:flex; align-items:center; gap:4px}
+  .status .grow{flex-grow:1}
+  .status code{font-family:'Consolas', monospace}
+
+  .tooltip{
+    position:absolute; background:#2d2d30; border:1px solid var(--border);
+    padding:4px 8px; font-family:'Consolas', monospace; font-size:11px;
+    pointer-events:none; white-space:nowrap; z-index:100;
+  }
+
+  /* === Toast (transient banner) === */
+  .toast{
+    position:fixed; top:8px; right:8px; z-index:1000;
+    background:#3c1818; border:1px solid var(--err); color:#ffe0e0;
+    padding:8px 14px; font-size:12px; max-width:400px;
+    box-shadow:0 4px 16px rgba(0,0,0,.5); border-radius:3px;
+  }
+  .toast.info{background:#16323c; border-color:var(--accent); color:#dff0ff}
+
+  /* === View modes (VIO only / LA only / both) === */
+  .app.view-vio .group-hdr.la-hdr,
+  .app.view-vio .signal-row.la-row,
+  .app.view-vio .waves,
+  .app.view-vio .signals-ruler-spacer { display:none }
+  .app.view-vio .main { grid-template-columns: 1fr }
+  .app.view-la  .group-hdr.vio-hdr,
+  .app.view-la  .signal-row.vio-row { display:none }
+
+  /* === Disconnected mask === */
+  .app.disconnected .signals,
+  .app.disconnected .waves,
+  .app.disconnected .bottom-panel { opacity:.45; pointer-events:none; }
+  .app.disconnected .toolbar button:not(#btnConnect):not(#btnConnectAuto):not([data-always]),
+  .app.disconnected .la-setup button { opacity:.5; pointer-events:none; }
+
+  /* === LA setup drawer === */
+  .la-setup{
+    background:var(--panel-2); border-bottom:1px solid var(--border);
+    padding:8px 12px; display:flex; gap:18px; flex-wrap:wrap;
+    max-height:280px; min-height:240px; overflow:auto;
+  }
+  .la-setup h4{margin:0 0 6px 0; font-size:11px; color:var(--fg-dim);
+    text-transform:uppercase; letter-spacing:.05em}
+  .setup-section{flex:1 1 32%; min-width:300px}
+  .setup-section .row{display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap}
+  .setup-section table{
+    border-collapse:collapse; width:100%; font-family:'Consolas',monospace; font-size:11px;
+  }
+  .setup-section th, .setup-section td{
+    border-bottom:1px solid #333; padding:2px 4px; text-align:left;
+  }
+  .setup-section th{color:var(--fg-dim); font-weight:normal}
+  .setup-section input[type=text]{
+    background:var(--bg); color:var(--fg); border:1px solid var(--border);
+    font-family:'Consolas',monospace; padding:1px 4px; width:100%;
+  }
+  .setup-section select{
+    background:var(--bg); color:var(--fg); border:1px solid var(--border);
+    font-family:'Consolas',monospace; font-size:11px;
+  }

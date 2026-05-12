@@ -1,0 +1,340 @@
+{
+  "debug_cores": [
+    {
+      "name": "vio0",
+      "type": "vio",
+      "uuid": "33333333333333333333333333333333",
+      "probes": [
+        {
+          "name": "vio_run",
+          "width": 1,
+          "init": "0x1"
+        },
+        {
+          "name": "vio_rst",
+          "width": 1,
+          "init": "0x0"
+        }
+      ]
+    },
+    {
+      "name": "la0",
+      "type": "la",
+      "uuid": "44444444444444444444444444444444",
+      "data_depth": 1024,
+      "trigin_en": false,
+      "trigout_en": false,
+      "capture_control": true,
+      "input_pipeline": 0,
+      "auto_inserted": false,
+      "probes": [
+        {
+          "name": "axil_awvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_awready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_awaddr",
+          "width": 8,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_wvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_wready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_wdata",
+          "width": 32,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_wstrb",
+          "width": 4,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_bvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_bready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_bresp",
+          "width": 2,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_arvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_arready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_araddr",
+          "width": 8,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_rvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_rready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_rdata",
+          "width": 32,
+          "probe_type": 1
+        },
+        {
+          "name": "axil_rresp",
+          "width": 2,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_awvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_awready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_awaddr",
+          "width": 12,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_awlen",
+          "width": 4,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_awsize",
+          "width": 3,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_awburst",
+          "width": 2,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_wvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_wready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_wdata",
+          "width": 32,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_wstrb",
+          "width": 4,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_wlast",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_bvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_bready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_bresp",
+          "width": 2,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_arvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_arready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_araddr",
+          "width": 12,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_arlen",
+          "width": 4,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_arsize",
+          "width": 3,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_arburst",
+          "width": 2,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_rvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_rready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_rdata",
+          "width": 32,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_rresp",
+          "width": 2,
+          "probe_type": 1
+        },
+        {
+          "name": "axi_rlast",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "as_tvalid",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "as_tready",
+          "width": 1,
+          "probe_type": 1
+        },
+        {
+          "name": "as_tdata",
+          "width": 16,
+          "probe_type": 1
+        },
+        {
+          "name": "as_tlast",
+          "width": 1,
+          "probe_type": 1
+        }
+      ]
+    }
+  ],
+  "decoders": [
+    {
+      "type": "axi-lite",
+      "name": "axil",
+      "signals": {
+        "awvalid": "axil_awvalid",
+        "awready": "axil_awready",
+        "awaddr": "axil_awaddr",
+        "wvalid": "axil_wvalid",
+        "wready": "axil_wready",
+        "wdata": "axil_wdata",
+        "wstrb": "axil_wstrb",
+        "bvalid": "axil_bvalid",
+        "bready": "axil_bready",
+        "bresp": "axil_bresp",
+        "arvalid": "axil_arvalid",
+        "arready": "axil_arready",
+        "araddr": "axil_araddr",
+        "rvalid": "axil_rvalid",
+        "rready": "axil_rready",
+        "rdata": "axil_rdata",
+        "rresp": "axil_rresp"
+      },
+      "enabled": true
+    },
+    {
+      "type": "axi-full",
+      "name": "axi",
+      "signals": {
+        "awvalid": "axi_awvalid",
+        "awready": "axi_awready",
+        "awaddr": "axi_awaddr",
+        "awlen": "axi_awlen",
+        "awsize": "axi_awsize",
+        "awburst": "axi_awburst",
+        "wvalid": "axi_wvalid",
+        "wready": "axi_wready",
+        "wdata": "axi_wdata",
+        "wstrb": "axi_wstrb",
+        "wlast": "axi_wlast",
+        "bvalid": "axi_bvalid",
+        "bready": "axi_bready",
+        "bresp": "axi_bresp",
+        "arvalid": "axi_arvalid",
+        "arready": "axi_arready",
+        "araddr": "axi_araddr",
+        "arlen": "axi_arlen",
+        "arsize": "axi_arsize",
+        "arburst": "axi_arburst",
+        "rvalid": "axi_rvalid",
+        "rready": "axi_rready",
+        "rdata": "axi_rdata",
+        "rresp": "axi_rresp",
+        "rlast": "axi_rlast"
+      },
+      "enabled": true
+    },
+    {
+      "type": "axi-stream",
+      "name": "axis",
+      "signals": {
+        "tvalid": "as_tvalid",
+        "tready": "as_tready",
+        "tdata": "as_tdata",
+        "tlast": "as_tlast"
+      },
+      "enabled": true
+    }
+  ],
+  "session": {
+    "debug_widget": [],
+    "wizard": {
+      "top_module": "counter_top",
+      "jtag_user": "USER1"
+    }
+  }
+}
